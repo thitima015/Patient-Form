@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Staff View - Patient Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-100 p-6">
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-xl p-6">
+        <h1 class="text-2xl font-bold text-blue-800 mb-4">Staff View - Patient Form</h1>
+
+        <!-- แสดงข้อมูล -->
+        <div id="patientData" class="space-y-4">
+            <p class="text-gray-500">รอรับข้อมูลจากผู้ป่วย...</p>
+        </div>
+    </div>
+
+    <script src="staff_script.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const socket = io("http://localhost:3000");
+        const patientDataDiv = document.getElementById("patientData");
+
+        function renderData(data, isFinal = false) {
+            patientDataDiv.innerHTML = `
+      <div class="grid grid-cols-2 gap-4">
+        <div><strong>ชื่อ-นามสกุล:</strong> ${data.fullName || "-"}</div>
+        <div><strong>วันเกิด:</strong> ${data.dob || "-"}</div>
+        <div><strong>เพศ:</strong> ${data.gender || "-"}</div>
+        <div><strong>เบอร์โทร:</strong> ${data.phone || "-"}</div>
+        <div><strong>อีเมล:</strong> ${data.email || "-"}</div>
+        <div><strong>ที่อยู่:</strong> ${data.address || "-"}</div>
+        <div><strong>ภาษา:</strong> ${data.language || "-"}</div>
+        <div><strong>สัญชาติ:</strong> ${data.nationality || "-"}</div>
+        <div><strong>ผู้ติดต่อฉุกเฉิน:</strong> ${data.emergencyContact || "-"}</div>
+        <div><strong>ศาสนา:</strong> ${data.religion || "-"}</div>
+      </div>
+      <p class="mt-4 text-sm ${isFinal ? 'text-green-600' : 'text-yellow-600'}">
+        ${isFinal ? "📌 ฟอร์มถูกส่งแล้ว" : "กำลังกรอก..."}
+      </p>
+    `;
+        }
+
+        socket.on("formUpdate", (data) => renderData(data, false));
+        socket.on("formSubmit", (data) => renderData(data, true));
+    </script>
+
+</body>
+
+</html>
